@@ -38,7 +38,7 @@ jobs:
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install "buildozer==1.6.0"
+          python -m pip install "buildozer==1.6.0" "cython"
 
       - name: Fix Android Build Tools selection
         run: |
