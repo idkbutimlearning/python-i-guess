@@ -1,0 +1,25 @@
+
+name: Physics Lab Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Check Python
+        run: |
+          python3 --version
+
+      - name: Install Pygame
+        run: |
+          python3 -m pip install pygame-ce
+
+      - name: Check Pygame
+        run: |
+          python3 -c "import pygame; print(pygame.version.ver)"
