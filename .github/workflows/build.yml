@@ -1,8 +1,11 @@
 
-name: physics lab i guess
+name: Physics Lab lol
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -32,19 +35,43 @@ jobs:
             libtinfo6 cmake libffi-dev libssl-dev \
             automake autopoint gettext
 
-      - name: Install Buildozer    
+      - name: Install Buildozer
         run: |
-              python -m pip install --upgrade pip setuptools wheel
-              python -m pip install "buildozer==1.5.0"
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "buildozer==1.6.0"
 
-      - name: Configure local recipe
+      - name: Fix Android Build Tools selection
         run: |
-          sed -i "s|^p4a.local_recipes = .*|p4a.local_recipes = $GITHUB_WORKSPACE/p4a-recipes|" buildozer.spec
+          python - <<'PY'
+          import inspect
+          from pathlib import Path
+          import buildozer.targets.android as android
 
-      - name: Install Android Build Tools
+          path = Path(inspect.getfile(android))
+          source = path.read_text()
+
+          old = "build_tools_versions.append(parse(version))"
+
+          new = """parsed_version = parse(version)
+                  if parsed_version.is_prerelease:
+                      continue
+                  build_tools_versions.append(parsed_version)"""
+
+          count = source.count(old)
+
+          if count != 1:
+              raise RuntimeError(
+                  f"Expected exactly one Build Tools selection line, found {count}"
+              )
+
+          path.write_text(source.replace(old, new))
+          print("Successfully patched Buildozer.")
+          PY
+
+      - name: Configure local recipes
         run: |
-          SDKMANAGER="$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" "build-tools;34.0.0"
+          sed -i "s|^p4a.local_recipes = .*|p4a.local_recipes = ${GITHUB_WORKSPACE}/p4a-recipes|" buildozer.spec
+
       - name: Build APK
         run: |
           buildozer -v android debug
@@ -55,3 +82,5 @@ jobs:
           name: Physics-Lab-APK
           path: bin/*.apk
           if-no-files-found: error
+          retention-days: 14
+
