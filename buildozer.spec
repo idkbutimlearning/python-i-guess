@@ -11,7 +11,7 @@ source.include_exts = py
 
 version = 1.0
 
-requirements = python3,pygame-ce
+requirements = python3,cython,pygame-ce
 
 orientation = landscape
 fullscreen = 1
