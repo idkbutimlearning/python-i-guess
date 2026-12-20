@@ -17,9 +17,8 @@ orientation = landscape
 fullscreen = 1
 
 android.api = 34
-android.minapi = 23
-android.ndk_api = 23
-android.build_tools_version = 34.0.0
+android.minapi = 24
+android.ndk_api = 24
 android.accept_sdk_license = True
 android.archs = arm64-v8a,armeabi-v7a
 
@@ -28,4 +27,5 @@ p4a.branch = develop
 p4a.local_recipes = ./p4a-recipes
 
 [buildozer]
+
 log_level = 2
