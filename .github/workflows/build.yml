@@ -45,27 +45,36 @@ jobs:
           python - <<'PY'
           import inspect
           from pathlib import Path
+          import re
           import buildozer.targets.android as android
 
           path = Path(inspect.getfile(android))
           source = path.read_text()
 
-          old = "build_tools_versions.append(parse(version))"
+          pattern = r"(?m)^([ \t]*)build_tools_versions\.append\(parse\(version\)\)$"
 
-          new = """parsed_version = parse(version)
-                  if parsed_version.is_prerelease:
-                      continue
-                  build_tools_versions.append(parsed_version)"""
+          def replace(match):
+              indent = match.group(1)
+              return (
+                  f"{indent}parsed_version = parse(version)\n"
+                  f"{indent}if not parsed_version.is_prerelease:\n"
+                  f"{indent}    build_tools_versions.append(parsed_version)"
+              )
 
-          count = source.count(old)
+          updated, count = re.subn(pattern, replace, source)
 
           if count != 1:
               raise RuntimeError(
-                  f"Expected exactly one Build Tools selection line, found {count}"
+                  f"Expected one match, found {count}. Buildozer source may have changed."
               )
 
-          path.write_text(source.replace(old, new))
+          path.write_text(updated)
           print("Successfully patched Buildozer.")
+
+          # Verify that Buildozer can load the patched module.
+          import py_compile
+          py_compile.compile(str(path), doraise=True)
+          print("Buildozer syntax check passed.")
           PY
 
       - name: Configure local recipes
